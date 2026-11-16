@@ -40,6 +40,17 @@ die() {
     exit 1
 }
 
+# Already root (Calamares runs "rescue reinstall" inside the installed system,
+# without a terminal): run the privileged commands directly. sudo there fails
+# with "unable to allocate pty", which made every "sudo test" look like a
+# missing file.
+if ((EUID == 0)); then
+    sudo() {
+        [[ ${1-} != -v ]] || return 0
+        "$@"
+    }
+fi
+
 repo_file_location() {
     local filename=$1
     local active_path="${REPO_DIR}/${filename}"
